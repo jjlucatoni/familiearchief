@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Familiestamboom</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#15120e;color:#eee6d8;font:16px system-ui,sans-serif}
+form{width:min(320px,88vw);display:grid;gap:8px}
+input,button{font:inherit;padding:12px;border-radius:8px;border:1px solid #5a5042;background:#211d17;color:inherit}
+button{margin-top:8px;background:#c9a54e;color:#15120e;border:0;font-weight:600;cursor:pointer}
+p{min-height:1.4em;margin:0}
+</style></head><body>
+<form>
+<h1>Familiestamboom</h1>
+<label for="u">Gebruikersnaam</label><input id="u" autocomplete="username" autocapitalize="none" required>
+<label for="p">Wachtwoord</label><input id="p" type="password" autocomplete="current-password" autocapitalize="none" required>
+<button>Inloggen</button>
+<p role="status"></p>
+</form>
+<script>
+(() => {
+const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const form = document.querySelector("form"), msg = form.querySelector("p"), btn = form.querySelector("button");
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  btn.disabled = true; msg.textContent = "Bezig met openen…";
+  let html;
+  try {
+    const val = id => document.getElementById(id).value.trim().toLowerCase();
+    const res = await fetch("data.txt", { cache: "no-cache" });
+    if (!res.ok) throw new Error("net");
+    const data = bytes(await res.text());
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(val("u") + "\n" + val("p")), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: bytes("cqMAReXS85bMPV7gVNGHpQ=="), iterations: 600000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    const zipped = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes("KA2jokxulPozKMQC") }, key, data);
+    html = await new Response(new Blob([zipped]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+  } catch (err) {
+    msg.textContent = err.name === "OperationError" ? "Gebruikersnaam of wachtwoord klopt niet." : "Openen lukt niet. Controleer de verbinding of werk de browser bij.";
+    btn.disabled = false; return;
+  }
+  document.open(); document.write(html); document.close();
+});
+})();
+</script></body></html>
