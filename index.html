@@ -31,8 +31,8 @@ form.addEventListener("submit", async e => {
     if (!res.ok) throw new Error("net");
     const data = bytes(await res.text());
     const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(val("u") + "\n" + val("p")), "PBKDF2", false, ["deriveKey"]);
-    const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: bytes("r/z2+4umqmVqLm34DJMRHg=="), iterations: 600000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
-    const zipped = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes("yDe8SW7dcf4IDB5Y") }, key, data);
+    const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: bytes("XSv+yIFmTEOgXsMXfvU6Fg=="), iterations: 600000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    const zipped = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes("Ouc+xNOR/qk2TwRV") }, key, data);
     html = await new Response(new Blob([zipped]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
   } catch (err) {
     msg.textContent = err.name === "OperationError" ? "Gebruikersnaam of wachtwoord klopt niet." : "Openen lukt niet. Controleer de verbinding of werk de browser bij.";
